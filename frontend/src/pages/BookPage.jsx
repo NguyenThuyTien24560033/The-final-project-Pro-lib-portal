@@ -1,7 +1,6 @@
-
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "./BookPage.css";
 
 const Books = () => {
   const [books, setBooks] = useState([]);
@@ -16,26 +15,26 @@ const Books = () => {
         setBooks(data);
         setLoading(false);
       } catch (error) {
-        console.error("Lỗi khi lấy danh sách sách:", error);
+        console.error("Error when fetching book list:", error);
         setLoading(false);
       }
     };
     fetchBooks();
   }, []);
 
-  if (loading) return <p>Đang tải sách...</p>;
+  if (loading) return <p>Processing...</p>;
 
   return (
     <div className="book-list">
       {books.length === 0 ? (
-        <p>Chưa có sách nào trong thư viện.</p>
+        <p>There are no books in the library yet.</p>
       ) : (
-        <div className="book-grid">
+        <div className="book-grid-list">
           {books.map((book) => (
             <div
               key={book._id}
               className="book-card"
-              onClick={() => navigate(`/books/${book._id}`)} // 🟢 khi click → chuyển sang BookDetail
+              onClick={() => navigate(`/books/${book._id}`)} // khi click → chuyển sang BookDetail
               style={{ cursor: "pointer" }}
             >
               <img
@@ -44,7 +43,7 @@ const Books = () => {
                 className="book-cover"
               />
               <h3>{book.title}</h3>
-              <p>Tác giả: {book.author}</p>
+              <p>Author: {book.author}</p>
             </div>
           ))}
         </div>

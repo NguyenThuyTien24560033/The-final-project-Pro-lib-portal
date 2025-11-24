@@ -13,35 +13,23 @@ const AddBook = () => {
     description: "",
     totalCopies: 1,
     availableCopies: 1,
-    coverImage: "",
+    location: "",
   });
   const [previewUrl, setPreviewUrl] = useState("");
 
-  // 🟢 Nếu là user, không cho truy cập
+  // Nếu là user, không cho truy cập
   if (role !== "librarian") {
     return (
       <div className="not-allowed">
-        <h2>⛔ Bạn không có quyền thêm sách</h2>
+        <h2>You do not have permission to add books.</h2>
       </div>
     );
   }
 
-  // ✏️ Xử lý thay đổi input
+  // Xử lý thay đổi input
   const handleChange = (e) => {
     setNewBook({ ...newBook, [e.target.name]: e.target.value });
   };
-
-  // 💾 Lưu sách mới
-  // const handleSave = async () => {
-  //   try {
-  //     await axios.post("http://localhost:3000/api/books", newBook);
-  //     alert("Thêm sách thành công!");
-  //     navigate("/books");
-  //   } catch (err) {
-  //     console.error("Lỗi khi thêm sách:", err);
-  //     alert("Không thể thêm sách!");
-  //   }
-  // };
 
   const handleSave = async () => {
   try {
@@ -51,88 +39,86 @@ const AddBook = () => {
       },
     });
 
-    alert("Thêm sách thành công!");
+    alert("Book added successfully!");
     navigate("/books");
   } catch (err) {
-    console.error("Lỗi khi thêm sách:", err);
-    alert("Không thể thêm sách!");
+    console.error("Error when adding book:", err);
+    alert("Could not add book!");
   }
 };
 
 
   return (
-    <div className="add-book-container">
-      <h2>Thêm sách mới</h2>
+    <div className="add-container">
+      <div className="add-book-container">
+      <h2>Add new book.</h2>
 
       <div className="add-book-form">
         <input
           type="text"
           name="title"
-          placeholder="Tên sách"
+          placeholder="title"
           value={newBook.title}
           onChange={handleChange}
         />
         <input
           type="text"
           name="author"
-          placeholder="Tác giả"
+          placeholder="author"
           value={newBook.author}
           onChange={handleChange}
         />
         <input
           type="text"
           name="category"
-          placeholder="Thể loại"
+          placeholder="category"
           value={newBook.category}
           onChange={handleChange}
         />
         <textarea
           name="description"
-          placeholder="Mô tả"
+          placeholder="description"
           value={newBook.description}
           onChange={handleChange}
         />
         <input
           type="number"
           name="totalCopies"
-          placeholder="Tổng số lượng"
+          placeholder="totalCopies"
           value={newBook.totalCopies}
           onChange={handleChange}
         />
         <input
           type="number"
           name="availableCopies"
-          placeholder="Số lượng còn lại"
+          placeholder="availableCopies"
           value={newBook.availableCopies}
           onChange={handleChange}
         />
-        {/* <input
-          type="text"
-          name="coverImage"
-          placeholder="Link ảnh bìa"
-          value={newBook.coverImage}
-          onChange={handleChange}
-        /> */}
 
         <input
-  type="file"
-  accept="image/*"
-  onChange={(e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setNewBook({ ...newBook, coverImage: reader.result }); // base64
-        setPreviewUrl(reader.result); // preview luôn
-      };
-      reader.readAsDataURL(file);
-    }
-  }}
-/>
+          type="text"
+          name="location"
+          placeholder="Location"
+          value={newBook.location}
+          onChange={handleChange}
+        />
 
-
-
-
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            const file = e.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                setNewBook({ ...newBook, coverImage: reader.result }); // base64
+                setPreviewUrl(reader.result); // preview luôn
+              };
+              reader.readAsDataURL(file);
+            }
+          }}
+          />
 
         <div className="form-buttons">
           <button className="btn-save" onClick={handleSave}>
@@ -146,6 +132,7 @@ const AddBook = () => {
           </button>
         </div>
       </div>
+    </div>
     </div>
   );
 };

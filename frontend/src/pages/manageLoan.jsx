@@ -7,15 +7,15 @@ const ManageLoan = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // 🧠 Lấy toàn bộ danh sách mượn từ backend
+  // Lấy toàn bộ danh sách mượn từ backend
   useEffect(() => {
     const fetchLoans = async () => {
       try {
         const res = await axios.get("http://localhost:3000/api/loans");
         setLoans(res.data);
       } catch (err) {
-        console.error("❌ Lỗi khi tải danh sách:", err);
-        setError("Không thể tải danh sách mượn/trả!");
+        console.error("Error when loading list:", err);
+        setError("Could not load borrowing/return list!");
       } finally {
         setLoading(false);
       }
@@ -24,14 +24,14 @@ const ManageLoan = () => {
     fetchLoans();
   }, []);
 
-  // 🟢 Librarian xử lý trả sách
+  //Librarian xử lý trả sách
   const handleReturn = async (loanId) => {
-    const confirmReturn = window.confirm("Xác nhận đánh dấu là 'đã trả'?");
+    const confirmReturn = window.confirm("Confirm mark as 'returned'?");
     if (!confirmReturn) return;
 
     try {
       const res = await axios.put(`http://localhost:3000/api/loans/${loanId}/return`);
-      alert(res.data.message || "✅ Đã cập nhật trạng thái trả!");
+      alert(res.data.message || "Return status updated!");
       // Cập nhật lại UI
       setLoans((prev) =>
         prev.map((loan) =>
@@ -39,20 +39,20 @@ const ManageLoan = () => {
         )
       );
     } catch (err) {
-      console.error("❌ Lỗi khi trả sách:", err);
-      alert("Không thể cập nhật trạng thái!");
+      console.error("Error when returning book:", err);
+      alert("Could not update status!");
     }
   };
 
-  if (loading) return <p style={{ padding: "20px" }}>Đang tải dữ liệu...</p>;
+  if (loading) return <p style={{ padding: "20px" }}>Processing...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;
 
   return (
     <div className="manage-loan-container">
-      <h2 className="manage-loan-title">📘 Borrow / Return Management</h2>
+      <h2 className="manage-loan-title">Borrow / Return Management</h2>
 
       {loans.length === 0 ? (
-        <p>Không có giao dịch mượn nào.</p>
+        <p>There are no borrowing transactions.</p>
       ) : (
         <table className="manage-loan-table">
           <thead>

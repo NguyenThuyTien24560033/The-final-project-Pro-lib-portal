@@ -1,9 +1,7 @@
-// import { Toaster} from "sooner";
 import {BrowserRouter, Routes, Route} from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
 import UserLogin from "./pages/UserLogin.jsx";
 import LibrarianLogin from "./pages/LibrarianLogin.jsx";
-// import NotFound from "./pages/NotFound.jsx";
 import UserProfile from "./pages/userProfile.jsx";
 import BookPage from "./pages/BookPage.jsx";
 import BookDetail from "./components/BookDetail.jsx";
@@ -15,6 +13,8 @@ import ManageLoan from "./pages/manageLoan.jsx";
 import FilterBook from "./components/FilterSearch.jsx";
 import FilterSearch from "./components/FilterSearch.jsx";
 import ManageUsers from "./pages/ManageUsers.jsx";
+import MainLayout from "./pages/MainLayout.jsx";
+
 
 
 
@@ -29,33 +29,66 @@ function App() {
         <Routes>
           <Route
             path="/"
-            element={<HomePage />}
+            element={
+              <HomePage />
+              }
           />
-
-          {/* <Route
-            path="/users"
-            element={<UserLogin/>}
-          /> */}
-          <Route path="users" element={<UserLogin />} />
-          {/* <Route path="users/register" element={<UserLogin />} /> */}
-          {/* <Route path="/users/login" element={<UserLogin mode="login" />} />
-          <Route path="/users/register" element={<UserLogin mode="register" />} /> */}
-            <Route path="librarian" element={<LibrarianLogin />} />
-          {/* <Route
-            path="*"
-            element={<NotFound />}
-          /> */}
-           
-          <Route path="/profile" element={<UserProfile />} />
-          <Route path="/books" element={<BookPage />} />
-          <Route path="/books/:id" element={<BookDetail />} />
-          <Route path="/books/edit/:id" element={<EditBook />} />
-          <Route path="/add-book" element={<AddBook />} />
-          <Route path="/borrow" element={<BorrowList />} />
-          <Route path="/return" element={<ReturnList />} />
-          <Route path="/manageLoan" element={<ManageLoan />} />
-          <Route path="/filter" element={<FilterSearch />} />
-          <Route path="/users/:id" element={<ManageUsers />} />
+          <Route path="users" element={
+                <UserLogin />
+            } />
+            <Route path="librarian" element={
+                <LibrarianLogin />
+              } />
+          <Route path="/profile" element={
+            <MainLayout>
+                <UserProfile />
+              </MainLayout>
+            } />
+          <Route path="/books" element={
+            <MainLayout>
+                <BookPage />
+              </MainLayout>
+            } />
+          <Route path="/books/:id" element={
+            <MainLayout>
+                <BookDetail />
+              </MainLayout>
+            } />
+          <Route path="/books/edit/:id" element={
+            <MainLayout>
+                <EditBook />
+              </MainLayout>
+            } />
+          <Route path="/add-book" element={
+            <MainLayout>
+                <AddBook />
+              </MainLayout>
+            } />
+          <Route path="/borrow" element={
+            <MainLayout>
+               <BorrowList />
+              </MainLayout>
+            } />
+          <Route path="/return" element={
+            <MainLayout>
+                <ReturnList />
+              </MainLayout>
+            } />
+          <Route path="/manageLoan" element={
+            <MainLayout>
+                <ManageLoan />
+              </MainLayout>
+            } />
+          <Route path="/filter" element={
+            <MainLayout>
+                <FilterSearch />
+              </MainLayout>
+            } />
+          <Route path="/users/:id" element={
+            <MainLayout>
+                <ManageUsers />
+              </MainLayout>
+            } />
         </Routes>
       </BrowserRouter>
     </>

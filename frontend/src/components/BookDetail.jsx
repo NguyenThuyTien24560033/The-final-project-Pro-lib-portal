@@ -1,53 +1,3 @@
-
-
-// import React, { useEffect, useState } from "react";
-// import { useParams } from "react-router-dom";
-
-// const BookDetail = () => {
-//   const { id } = useParams(); // lấy id từ URL
-//   const [book, setBook] = useState(null);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     const fetchBook = async () => {
-//       try {
-//         const res = await fetch(`http://localhost:3000/api/books/${id}`);
-//         const data = await res.json();
-//         setBook(data);
-//         setLoading(false);
-//       } catch (error) {
-//         console.error("Lỗi khi lấy chi tiết sách:", error);
-//         setLoading(false);
-//       }
-//     };
-//     fetchBook();
-//   }, [id]);
-
-//   if (loading) return <p>Đang tải...</p>;
-//   if (!book) return <p>Không tìm thấy sách.</p>;
-
-//   return (
-//     <div className="book-detail">
-//       <img
-//         src={book.coverImage || "https://placehold.co/300x400?text=No+Image"}
-//         alt={book.title}
-//         className="book-cover-large"
-//       />
-//       <div className="book-info">
-//         <h2>{book.title}</h2>
-//         <p><strong>Tác giả:</strong> {book.author}</p>
-//         <p><strong>Thể loại:</strong> {book.category}</p>
-//         <p><strong>Mô tả:</strong> {book.description}</p>
-//         <p><strong>Tổng số bản:</strong> {book.totalCopies}</p>
-//         <p><strong>Bản còn lại:</strong> {book.availableCopies}</p>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default BookDetail;
-
-
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "./BookDetail.css" 
@@ -77,33 +27,19 @@ const userString = localStorage.getItem("user");
         setBook(data);
         setLoading(false);
       } catch (error) {
-        console.error("Lỗi khi lấy chi tiết sách:", error);
+        console.error("Error retrieving book details:", error);
         setLoading(false);
       }
     };
     fetchBook();
   }, [id]);
 
-  if (loading) return <p>Đang tải...</p>;
-  if (!book) return <p>Không tìm thấy sách.</p>;
+  if (loading) return <p>Processing...</p>;
+  if (!book) return <p>Book not found.</p>;
 
-  // 🧡 Hàm xử lý xóa sách (chỉ librarian mới thấy)
-//   const handleDelete = async () => {
-//     if (confirm("Bạn có chắc muốn xóa sách này không?")) {
-//       try {
-//         await fetch(`http://localhost:3000/api/books/${id}`, {
-//           method: "DELETE",
-//         });
-//         alert("Đã xóa sách!");
-//         navigate("/books");
-//       } catch (error) {
-//         console.error("Lỗi khi xóa sách:", error);
-//         alert("Xóa thất bại.");
-//       }
-//     }
-//   };
+
 const handleDelete = async () => {
-  if (confirm("Bạn có chắc muốn xóa sách này không?")) {
+  if (confirm("Are you sure you want to delete this book?")) {
     try {
       const role = localStorage.getItem("role");
 
@@ -118,28 +54,23 @@ const handleDelete = async () => {
       const data = await res.json();
 
       if (res.ok) {
-        alert("✅ " + data.message);
+        alert(data.message);
         navigate("/books");
       } else {
-        alert("❌ " + data.message);
+        alert(data.message);
       }
     } catch (error) {
-      console.error("Lỗi khi xóa sách:", error);
-      alert("Xóa thất bại.");
+      console.error("Error when deleting book:", error);
+      alert("Deletion failed.");
     }
   }
 };
-//   // 💚 Hàm xử lý mượn sách (chỉ user thấy)
-//   const handleBorrow = () => {
-//     alert(`Bạn đã mượn sách: ${book.title}`);
-//     // TODO: gọi API borrow sau này
-//   };
 
-// 🟢 Mượn sách
+//  Mượn sách
 const handleBorrow = async () => {
   const user = JSON.parse(localStorage.getItem("user"));
   if (!user) {
-    alert("Vui lòng đăng nhập trước khi mượn sách!");
+    alert("Please log in before borrowing a book!");
     return;
   }
 
@@ -161,31 +92,31 @@ const handleBorrow = async () => {
 
     const data = await res.json();
     if (res.ok) {
-      alert("Mượn sách thành công!");
+      alert("Book borrowed successfully!");
       // Cập nhật lại số lượng sách trên UI
       setBook((prev) => ({
         ...prev,
         availableCopies: prev.availableCopies - 1,
       }));
     } else {
-      alert(data.message || "Mượn sách thất bại!");
+      alert(data.message || "Book borrowing failed!");
     }
   } catch (error) {
-    console.error("Lỗi khi mượn sách:", error);
-    alert("Có lỗi xảy ra khi mượn sách");
+    console.error("Error when borrowing book:", error);
+    alert("An error occurred while borrowing the book.");
   }
 };
 
-// 🔵 Trả sách
+// Trả sách
 const handleReturn = async () => {
   const user = JSON.parse(localStorage.getItem("user"));
   if (!user) {
-    alert("Vui lòng đăng nhập!");
+    alert("Please log in!");
     return;
   }
 
   try {
-    // 🟡 Gọi API lấy danh sách loans để tìm loan của user
+    // Gọi API lấy danh sách loans để tìm loan của user
     const resLoans = await fetch("http://localhost:3000/api/loans");
     const allLoans = await resLoans.json();
 
@@ -198,11 +129,11 @@ const handleReturn = async () => {
     );
 
     if (!userLoan) {
-      alert("Không tìm thấy sách cần trả!");
+      alert("Book to be returned not found!");
       return;
     }
 
-    // 🟢 Gọi API trả sách
+    // Gọi API trả sách
     const res = await fetch(
       `http://localhost:3000/api/loans/${userLoan._id}/return`,
       {
@@ -212,16 +143,16 @@ const handleReturn = async () => {
 
     const data = await res.json();
     if (res.ok) {
-      alert("Trả sách thành công!");
+      alert("Book returned successfully!");
       setBook((prev) => ({
         ...prev,
         availableCopies: prev.availableCopies + 1,
       }));
     } else {
-      alert(data.message || "Trả sách thất bại!");
+      alert(data.message || "Book return failed!");
     }
   } catch (error) {
-    console.error("Lỗi khi trả sách:", error);
+    console.error("Error when returning book:", error);
   }
 };
 
@@ -237,17 +168,18 @@ const handleReturn = async () => {
         <p><strong>Tác giả:</strong> {book.author}</p>
         <p><strong>Thể loại:</strong> {book.category}</p>
         <p><strong>Mô tả:</strong> {book.description}</p>
+        <p><strong>Vị trí:</strong> {book.location}</p>
         <p><strong>Tổng số bản:</strong> {book.totalCopies}</p>
         <p><strong>Bản còn lại:</strong> {book.availableCopies}</p>
 
-        {/* 🟢 Nếu là user thì hiện nút Borrow */}
+        {/* Nếu là user thì hiện nút Borrow */}
         {role === "user" && (
           <button onClick={handleBorrow} className="btn btn-borrow">
             Borrow
           </button>
         )}
 
-        {/* 🟠 Nếu là librarian thì hiện Edit / Delete */}
+        {/* Nếu là librarian thì hiện Edit / Delete */}
         {role === "librarian" && (
           <div className="admin-buttons">
             <button

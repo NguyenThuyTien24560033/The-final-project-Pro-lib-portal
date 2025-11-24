@@ -1,11 +1,15 @@
 .manage-loan-container {
-  padding: 30px 60px;
+  width: 100vw;
+  margin:0;
+  padding: 0;
+  padding-bottom: 20px;
 }
 
 .manage-loan-title {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   margin-bottom: 20px;
+  color: #ff0303;
 }
 
 .manage-loan-table {

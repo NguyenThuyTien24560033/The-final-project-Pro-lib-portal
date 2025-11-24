@@ -30,7 +30,7 @@ const LibrarianLogin = ({ onBack }) => {
           console.log(" userChanged event dispatched!");
           navigate("/");
           // <button type="button" onClick={() => navigate("/")}>Test Navigate</button>
-          if (onBack) onBack(); // 🟢 Đóng form sau khi login
+          if (onBack) onBack(); // Đóng form sau khi login
 
         }}
     //   } else {
@@ -54,6 +54,9 @@ const LibrarianLogin = ({ onBack }) => {
     <div className="login-container">
       <Toaster position="top-center" richColors />
       <div className="login-box">
+        <span className="close-x" onClick={() => navigate("/")} >
+          &times;
+        </span>
         <h2 className="title">Welcome Librarian</h2>
 
         <div className="tab">

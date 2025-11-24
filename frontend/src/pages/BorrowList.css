@@ -1,0 +1,37 @@
+.table-list{
+    width: 100vw;
+    margin:0;
+    padding: 0;
+    padding-bottom: 20px;
+}
+
+.table-name{
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #ff0303;
+}
+
+.table-list th{
+    padding: 10px 14px;
+    border-bottom: 1px solid #ccc;
+    text-align: left;
+    font-weight: 500;
+    gap: 30px;
+}
+
+.table-list td{
+    padding: 10px 14px;
+    border-bottom: 1px solid #ccc;
+    text-align: left;
+    gap:30px;
+}
+
+.return-act{
+    background-color: #43a047;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
