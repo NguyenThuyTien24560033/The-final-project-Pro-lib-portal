@@ -1,0 +1,112 @@
+/* src/pages/HomePage.css */
+
+.hero-section {
+  /* BACKGROUND VÀ KÍCH THƯỚC */
+  
+  /* ĐÂY LÀ STYLE QUAN TRỌNG: Làm ảnh phủ đầy khung và giữ tỷ lệ */
+  background-size: cover; 
+  
+  /* Căn giữa ảnh nền trong khung */
+  background-position: center; 
+  
+  /* Bắt buộc phải có chiều cao */
+  height: 450px; 
+  position: relative;
+  
+  /* Lớp phủ mờ (Overlay) */
+  background-blend-mode: darken; 
+  background-color: rgba(0, 0, 0, 0.4); 
+  
+  /* CĂN CHỈNH NỘI DUNG CHỮ */
+  color: white; 
+  display: flex;
+  align-items: center; 
+
+  /* CĂN CHỈNH: Đảm bảo Hero Section là một Flex container */
+  display: flex;
+  align-items: center;
+}
+
+.hero-content {
+  /* CĂN CHỈNH NỘI DUNG */
+  /* 1. Giới hạn chiều rộng và căn giữa block (1200px) */
+  max-width: 1200px;
+  margin: 0 auto; 
+  width: 100%; 
+  
+  /* 2. Padding để tạo khoảng cách từ lề trái của container */
+  padding: 0 40px; 
+  
+  /* 3. Đảm bảo văn bản được căn lề trái */
+  text-align: left; 
+}
+
+/* Các tiêu đề bên trong hero-content */
+.hero-title {
+  /* ... (giữ nguyên style chữ) ... */
+  text-align: left; /* Đảm bảo các thẻ block như h1 cũng căn trái */
+}
+
+.hero-quote,
+.hero-subtitle {
+  /* Đảm bảo các đoạn văn bản này cũng căn trái */
+  text-align: left; 
+}
+
+.hero-quote {
+  font-size: 1.2em;
+  font-weight: 300;
+  margin-bottom: 5px;
+}
+
+.hero-title {
+  font-size: 3.5em; /* Lớn hơn */
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0 0 10px 0;
+  /* Thêm hiệu ứng nổi bật (ví dụ: text-shadow nhẹ) */
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); 
+}
+
+.hero-subtitle {
+  font-size: 1.1em;
+  font-weight: 400;
+}
+
+/* Nội dung chính */
+.main-content {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.section-title {
+    /* 1. Căn chữ bên trong tiêu đề ra giữa */
+    text-align: center;
+    
+    font-size: 2em;
+    font-weight: bold;
+    margin-bottom: 30px;
+    
+    /* 2. Đường kẻ dưới theo thiết kế */
+    border-bottom: 3px solid #000; 
+    padding-bottom: 5px;
+
+    /* 3. CĂN GIỮA KHỐI BLOCK (Quan trọng) */
+    /* Dùng display: table để block chỉ rộng bằng nội dung */
+    display: table; 
+    /* Dùng margin auto để căn giữa block */
+    margin-left: auto; 
+    margin-right: auto;
+}
+
+.book-grid {
+    display: grid;
+    /* QUAN TRỌNG: Chia thành 3 cột (3) với chiều rộng bằng nhau (1fr) */
+    grid-template-columns: repeat(3, 1fr); 
+    
+    /* Tạo khoảng cách đều giữa các cột và hàng (khoảng 40px là hợp lý) */
+    gap: 40px; 
+    
+    padding-bottom: 50px;
+}

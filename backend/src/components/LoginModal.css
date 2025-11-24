@@ -1,0 +1,133 @@
+/* src/components/LoginModal.css */
+
+.login-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.2); /* Nền mờ nhẹ (ít mờ hơn role modal) */
+    display: flex;
+    justify-content: center; /* Căn giữa */
+    align-items: flex-start; /* Căn trên */
+    padding-top: 150px; /* Khoảng cách từ Header */
+    z-index: 999;
+}
+
+.login-modal-content {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    width: 450px; 
+    position: relative;
+    /* Dịch chuyển Modal sang phải để căn giữa theo thiết kế */
+    transform: translateX(150px); 
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.modal-title {
+    text-align: center;
+    font-size: 1.6em;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* Tabs */
+.modal-tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eee;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1em;
+    cursor: pointer;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    transition: color 0.3s, border-bottom-color 0.3s;
+    font-weight: 600;
+}
+
+.tab-btn.active {
+    color: #007bff;
+    border-bottom-color: #007bff;
+}
+
+/* Form */
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.modal-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+.forgot-password-link {
+    text-align: right;
+    font-size: 0.9em;
+    color: #007bff;
+    text-decoration: none;
+    margin-top: -10px;
+}
+
+.login-submit-btn {
+    background-color: #007bff;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.signup-prompt {
+    font-size: 0.9em;
+    color: #666;
+    margin-top: 15px;
+}
+
+.signup-prompt a {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Cập nhật khoảng cách cho form đăng ký nếu cần thiết */
+.register-form {
+    margin-top: 15px; /* Thêm chút khoảng trống phía trên */
+}
+
+.form-error-message {
+    color: #ff0000; /* Màu đỏ nổi bật */
+    font-size: 0.9rem;
+    margin: 10px 0;
+    padding: 8px;
+    border: 1px solid #ffcccc;
+    background-color: #fff0f0;
+    border-radius: 4px;
+    text-align: center;
+}

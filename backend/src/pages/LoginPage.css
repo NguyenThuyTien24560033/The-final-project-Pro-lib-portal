@@ -1,0 +1,99 @@
+/* src/pages/LoginPage.css */
+
+.login-page-container {
+    /* Đảm bảo form Login nằm chính giữa trang */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Đặt min-height để form căn giữa kể cả khi nội dung ít */
+    min-height: calc(100vh - 150px); /* Trừ đi chiều cao của Header và Footer */
+    background-color: #f4f7f9; /* Màu nền nhẹ */
+}
+
+.login-box {
+    background-color: white;
+    padding: 40px 30px;
+    border-radius: 12px;
+    /* Hiệu ứng nổi */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); 
+    width: 100%;
+    max-width: 400px; /* Giới hạn chiều rộng form */
+    text-align: center;
+}
+
+.login-title {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.login-subtitle {
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 0.9em;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.input-group {
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #444;
+    font-size: 0.9em;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #007bff; /* Màu xanh nổi bật khi focus */
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.login-button {
+    background-color: #007bff; /* Màu xanh thư viện */
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.login-button:hover {
+    background-color: #0056b3;
+}
+
+.login-links {
+    margin-top: 20px;
+    font-size: 0.9em;
+}
+
+.forgot-password-link {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.forgot-password-link:hover {
+    text-decoration: underline;
+}
