@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import "./ManageLoan.css";
+import { Toaster, toast } from "sonner";
 
 const ManageLoan = () => {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+ 
 
-  // Lấy toàn bộ danh sách mượn từ backend
+  
   useEffect(() => {
     const fetchLoans = async () => {
       try {
@@ -15,7 +16,7 @@ const ManageLoan = () => {
         setLoans(res.data);
       } catch (err) {
         console.error("Error when loading list:", err);
-        setError("Could not load borrowing/return list!");
+        toast.error("Could not load borrowing/return list!");
       } finally {
         setLoading(false);
       }
@@ -24,31 +25,16 @@ const ManageLoan = () => {
     fetchLoans();
   }, []);
 
-  //Librarian xử lý trả sách
-  const handleReturn = async (loanId) => {
-    const confirmReturn = window.confirm("Confirm mark as 'returned'?");
-    if (!confirmReturn) return;
 
-    try {
-      const res = await axios.put(`http://localhost:3000/api/loans/${loanId}/return`);
-      alert(res.data.message || "Return status updated!");
-      // Cập nhật lại UI
-      setLoans((prev) =>
-        prev.map((loan) =>
-          loan._id === loanId ? { ...loan, status: "returned" } : loan
-        )
-      );
-    } catch (err) {
-      console.error("Error when returning book:", err);
-      alert("Could not update status!");
-    }
-  };
-
-  if (loading) return <p style={{ padding: "20px" }}>Processing...</p>;
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
+  if (loading) return <p>Processing...</p>;
+  
 
   return (
     <div className="manage-loan-container">
+    {/* Toaster: component của thư viện sonner dùng để hiển thị thông báo toast */}
+      {/* position="top-center": đặt toast ở giữa phía trên màn hình */}
+      {/* richColors: dùng màu sắc đẹp hơn cho toast */}
+      <Toaster position="top-center" richColors />
       <h2 className="manage-loan-title">Borrow / Return Management</h2>
 
       {loans.length === 0 ? (

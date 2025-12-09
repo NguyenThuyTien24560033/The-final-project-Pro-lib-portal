@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import './ManageUsers.css'
 
@@ -31,15 +31,13 @@ const ManageUsers = () => {
     fetchUserAndLoans();
   }, [id]);
 
-  if (loading) return <p style={{ textAlign: "center" }}>Đang tải...</p>;
-  if (!user) return <p style={{ textAlign: "center" }}>Không tìm thấy người dùng.</p>;
+  if (loading) return <p style={{ textAlign: "center" }}>Processing...</p>;
+  if (!user) return <p style={{ textAlign: "center" }}>User not found</p>;
 
-  // Lấy ID của người dùng
+
   const currentUserId = user.id || user._id;
 
-  // LỌC DỮ LIỆU LOANS CHO NGƯỜI DÙNG HIỆN TẠI
-  // Giả sử: loan.user là ID người dùng, loan.status là 'borrowed' hoặc 'returned'
-  // VÀ: loan.book là đối tượng/ID của sách được mượn/trả
+
   
  
   const borrowedBooks = loans.filter(

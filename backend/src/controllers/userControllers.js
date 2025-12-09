@@ -1,172 +1,76 @@
-// import User from "../models/userModels.js";
-// // import bcrypt from "bcryptjs";
-
-// //  [POST] /api/users/register - Đăng ký tài khoản
-// export const registerUser = async (req, res) => {
-//   try {
-//     // const { name, email, password, confirmPassword, role } = req.body;
-//     const { name, email, password, confirmPassword, role, librarianCode } = req.body;
-
-//     // Kiểm tra trùng email
-//     const existingUser = await User.findOne({ email });
-//     if (existingUser) {
-//       return res.status(400).json({ message: "Email đã được sử dụng" });
-//     }
-
-//      //  Kiểm tra xác nhận mật khẩu
-//     // if (password !== confirmPassword) {
-//     //   return res.status(400).json({ message: "Mật khẩu xác nhận không khớp" });
-//     // }
-//     const userRole = role || "user";
-
-//     // Nếu là user, kiểm tra password
-//     if (userRole === "user") {
-//       if (!password || !confirmPassword) return res.status(400).json({ message: "Vui lòng nhập mật khẩu" });
-//       if (password !== confirmPassword) return res.status(400).json({ message: "Mật khẩu xác nhận không khớp" });
-//     }
-
-//     // Nếu là librarian, kiểm tra librarianCode
-//     if (userRole === "librarian" && !librarianCode) {
-//       return res.status(400).json({ message: "Vui lòng nhập mã thủ thư" });
-//     }
-
-//     // Mã hoá mật khẩu
-//     // const hashedPassword = await bcrypt.hash(password, 10);
-
-//     // Tạo user mới
-//     const newUser = new User({
-//       name,
-//       email,
-//       role: userRole,
-//       password: password || undefined,
-//       librarianCode: librarianCode || undefined,
-//     });
-
-//     const savedUser = await newUser.save();
-//     res.status(201).json({
-//       message: "Đăng ký thành công",
-//       user: {
-//         id: savedUser._id,
-//         name: savedUser.name,
-//         email: savedUser.email,
-//         role: savedUser.role,
-//       },
-//     });
-//   } catch (error) {
-//     console.error("Lỗi khi gọi registerUser", error);
-//     res.status(500).json({ message: "Lỗi khi đăng ký", error });
-//   }
-// };
-
-// // [POST] /api/users/login - Đăng nhập
-// export const loginUser = async (req, res) => {
-//   try {
-//     const { email, password, librarianCode } = req.body;
-
-//     // Tìm user theo email
-//     const user = await User.findOne({ email });
-//     if (!user) {
-//       return res.status(400).json({ message: "Email không tồn tại" });
-//     }
-
-//      if (user.role === "user") {
-//       // Kiểm tra password
-//       // const isMatch = await bcrypt.compare(password, user.password);
-//       // const isMatch = await bcrypt.compare(password, user.password);
-//       // if (!isMatch) return res.status(401).json({ message: "Sai mật khẩu" });
-
-//     } else if (user.role === "librarian") {
-//       // Kiểm tra librarianCode
-//       if (user.librarianCode !== librarianCode) {
-//         return res.status(401).json({ message: "Mã thủ thư không đúng" });
-//       }
-//     }
-
-//     res.status(200).json({
-//       message: "Đăng nhập thành công",
-//       user: {
-//         id: user._id,
-//         name: user.name,
-//         email: user.email,
-//         role: user.role,
-//       },
-//     });
-//   } catch (error) {
-//     console.error("Lỗi khi gọi loginUser", error);
-//     res.status(500).json({ message: "Lỗi khi đăng nhập", error });
-//   }
-// };
-
-// export default {
-//   registerUser,
-//   loginUser,
-// //   getUserProfile,
-// };
-
-
-
+// import User từ models/userModels.js để sử dụng 
 import User from "../models/userModels.js";
-// import bcrypt from "bcryptjs";
+// import thư viện json web token để xử lí token login
 import jwt from "jsonwebtoken";
 
-// [GET] /api/books - Lấy toàn bộ sách
-export const getAllUser = async (req, res) => {
+// tạo hàm tên getAllUser và export để xử lí req yêu cầu lấy toàn bộ danh sách users
+// hàm này ko cần req bởi chỉ đơn giản là lấy mọi users từ database
+export const getAllUser = async (_req, res) => {
   try {
-    const users = await User.find().select("-__v");
+    // User.find() là hàm mongoose lấy tất cả dữ liệu Users từ MongoDB và lưu vào biến tên users
+    const users = await User.find();
+    // trả về mã 200 và body là JSON chứa danh sách users
     res.status(200).json(users);
+    // nếu có lỗi thì bắt lỗi rồi hiện thông báo báo lỗi
   } catch (error) {
-    res.status(500).json({ message: "Lỗi khi lấy danh sách user", error });
+    console.error("Failed to get users", error);
+    // mã trạng thái 500 báo lỗi, thông báo lỗi
+    res.status(500).json({ message: "Failed to get users" });
   }
 };
 
-// [GET] /api/books/:id - Lấy 1 sách theo ID
+// khai báo 1 hàm tên getUserById và export để dùng cho việc lấy user bằng id
 export const getUserById = async (req, res) => {
   try {
-    const users = await User.findById(req.params.id);
-    if (!users) return res.status(404).json({ message: "Không tìm thấy user" });
-    res.status(200).json(users);
+     // User.findById là hàm mongoose lấy dữ liệu User nhờ id từ MongoDB và lưu vào biến tên users
+    //  req.params.id: giá trị id mà client gửi lên trong URL
+    const user = await User.findById(req.params.id);
+    // kiểm tra xem users có tồn tại ko, nếu mà ko thì trả về mã trạng thái 404 và thông báo lỗi
+    if (!user) return res.status(404).json({ message: "user not found" });
+    // nếu user đó tồn tại, trả về mã 200 và body là JSON chứa user
+    res.status(200).json(user);
+    // nếu có lỗi thì bắt lỗi rồi hiện thông báo báo lỗi
   } catch (error) {
-    res.status(500).json({ message: "Lỗi khi lấy user", error });
+    console.error("Failed to get user", error);
+    // mã trạng thái 500 báo lỗi, thông báo lỗi
+    res.status(500).json({ message: "Failed to get user" });
   }
 };
 
-// [POST] /api/users/register - Đăng ký tài khoản
+//khai báo 1 hàm tên registerUser và export để xử lí việc đăng kí
 export const registerUser = async (req, res) => {
   try {
-    // const { name, email, password, confirmPassword, role } = req.body;
-    const { name, email, password, confirmPassword, role, librarianCode } = req.body;
+    // lấy các trường dữ liệu cần từ request
+    const { name, email, password, confirmPassword, role} = req.body;
 
-    // Kiểm tra trùng email
+    // kiểm tra xem có trùng email ko
+    // User.findOne({ email }): 1 hàm của Mongoose, dùng để tìm email trong collection “users” 
     const existingUser = await User.findOne({ email });
+    // trường hợp thật sự tìm thấy 1 cái email có trong db thì bao lỗi rằng đã có email
     if (existingUser) {
-      return res.status(400).json({ message: "Email đã được sử dụng" });
+      return res.status(400).json({ message: "Email already in use" });
     }
 
-    const userRole = role || "user";
+    const userRole = role || "user"
+    // xem password và confirmPassword đã được nhập hợp lệ chưa, nếu chưa thì báo lỗi
+    if (!password || !confirmPassword) return res.status(401).json({ message: "Please enter your password" });
+    // sau đó xem thử password và confirmPassword có trùng ko, ko thì báo lỗi
+    if (password !== confirmPassword) return res.status(400).json({ message: "Confirmation password does not match" });
+   
 
-    // Nếu là user, kiểm tra password
-    if (userRole === "user") {
-      if (!password || !confirmPassword) return res.status(400).json({ message: "Vui lòng nhập mật khẩu" });
-      if (password !== confirmPassword) return res.status(400).json({ message: "Mật khẩu xác nhận không khớp" });
-    }
-
-    // Nếu là librarian, kiểm tra librarianCode
-    if (userRole === "librarian" && !librarianCode) {
-      return res.status(400).json({ message: "Vui lòng nhập mã thủ thư" });
-    }
-
-    // Tạo user mới
+    // tạo user mới
     const newUser = new User({
       name,
       email,
       role: userRole,
       password: password || undefined,
-      librarianCode: librarianCode || undefined,
+      
     });
 
+    // lưu user vào MongoDB và trả về user
     const savedUser = await newUser.save();
     res.status(201).json({
-      message: "Đăng ký thành công",
+      message: "Register successfully",
       user: {
         id: savedUser._id,
         name: savedUser.name,
@@ -174,101 +78,67 @@ export const registerUser = async (req, res) => {
         role: savedUser.role,
       },
     });
+    // có lỗi thì bắt lỗi và thông báo lỗi
   } catch (error) {
-    console.error("Lỗi khi gọi registerUser", error);
-    res.status(500).json({ message: "Lỗi khi đăng ký", error });
+    console.error("Error calling registerUser", error);
+    res.status(500).json({ message: "Failed to register"});
   }
 };
 
-// // [POST] /api/users/login - Đăng nhập tài khoản
-// export const loginUser = async (req, res) => {
-//   try {
-//     const { email, password, librarianCode } = req.body;
 
-//     const user = await User.findOne({ email }).select("+password");
-//     if (!user) {
-//       return res.status(400).json({ message: "Email không tồn tại" });
-//     }
-
-//     if (user.role === "user") {
-//       if (!password) {
-//         return res.status(400).json({ message: "Vui lòng nhập mật khẩu" });
-//       }
-
-//       // const isMatch = await bcrypt.compare(password, user.password);
-//       if (user.password !== password) {
-//         return res.status(401).json({ message: "Sai mật khẩu" });
-//       }
-
-//     } else if (user.role === "librarian") {
-//       if (!librarianCode) {
-//         return res.status(400).json({ message: "Vui lòng nhập mã thủ thư" });
-//       }
-//       if (user.librarianCode !== librarianCode) {
-//         return res.status(401).json({ message: "Mã thủ thư không đúng" });
-//       }
-//     }
-
-//      //  Tạo token trước khi gửi phản hồi
-//     const token = jwt.sign(
-//       { id: user._id, role: user.role },
-//       "yourSecretKey", //  tạm thời hardcode, sau này để trong .env
-//       { expiresIn: "1d" }
-//     );
-//     res.status(200).json({
-//       message: "Đăng nhập thành công",
-//       user: {
-//         id: user._id,
-//         name: user.name,
-//         email: user.email,
-//         role: user.role,
-//       },token,
-//     });
-//   } catch (error) {
-//     console.error("Lỗi khi gọi loginUser", error);
-//     res.status(500).json({ message: "Lỗi khi đăng nhập", error });
-//   }
-  
-// };
-
-
+//khai báo 1 hàm tên loginUser và export để xử lí việc đăng nhập
 export const loginUser = async (req, res) => {
   try {
+     // lấy các trường dữ liệu cần từ request
     const { email, password, librarianCode } = req.body;
 
+    
+    // User.findOne({ email }): 1 hàm của Mongoose, dùng để tìm email trong collection “users” 
+    // .select("+password") lấy cả trường password dù cho trong model là false để có thể sử dụng để xử lí
+    // khai báo biến user chứa email và password
     const user = await User.findOne({ email }).select("+password");
+    // kiểm tra xem user có tồn tại ko, nếu ko thì báo lỗi
     if (!user) {
-      return res.status(400).json({ message: "Email không tồn tại" });
+      return res.status(401).json({ message: "User no exist" });
     }
 
+    // đầu tiên là lấy role của user xem thử có phải là user ko, nếu phải thì thực hiện việc xử lí dành cho role: user
     if (user.role === "user") {
+      // kiểm tra xem password có tồn tại ko 
       if (!password) {
-        return res.status(400).json({ message: "Vui lòng nhập mật khẩu" });
+        // nếu ko thì báo lỗi
+        return res.status(401).json({ message: "Please enter your password" });
       }
-
-      // const isMatch = await bcrypt.compare(password, user.password);
+      // lấy dữ liệu password của user so với password đc nhập có giống ko
       if (user.password !== password) {
-        return res.status(401).json({ message: "Sai mật khẩu" });
+        // nếu ko thì báo lỗi 
+        return res.status(400).json({ message: "Incorrect password" });
       }
+      // trường hợp thứ 2, role: libarian thì thực hiện việc xử lí dành cho role: librarian
     } else if (user.role === "librarian") {
+      // // kiểm tra xem librarianCode có tồn tại ko 
       if (!librarianCode) {
-        return res.status(400).json({ message: "Vui lòng nhập mã thủ thư" });
+        // nếu ko thì báo lỗi
+        return res.status(401).json({ message: "Please enter your librarianCode" });
       }
+      // lấy dữ liệu librarianCode của user so với librarianCode đc nhập có giống ko
       if (user.librarianCode !== librarianCode) {
-        return res.status(401).json({ message: "Mã thủ thư không đúng" });
+        // nếu ko thì báo lỗi
+        return res.status(400).json({ message: "Incorrect librarianCode" });
       }
     }
 
-    //  Tạo token
+    // tạo token để lưu payload và chỉ yêu cầu user login lại sau 1 ngày
+    // thêm vào đó là dùng để xác thực user và phân quyền
     const token = jwt.sign(
       { id: user._id, role: user.role },
-      "yourSecretKey",
+      "SecretKey",
       { expiresIn: "1d" }
     );
 
-    //  Gửi đầy đủ thông tin user về frontend
+    //  gửi đầy đủ thông tin user về frontend
     res.status(200).json({
-      message: "Đăng nhập thành công",
+      message: "login successfully",
       token,
       user: {
         _id: user._id,
@@ -278,194 +148,84 @@ export const loginUser = async (req, res) => {
         gender: user.gender,
         address: user.address,
         phoneNumber: user.phoneNumber,
+        // chỗ này là lấy thời gian tạo user account
         createdAt: user.createdAt,
       },
     });
+
+    // có lỗi thì bắt lỗi và thông báo lỗi
   } catch (error) {
-    console.error("Lỗi khi gọi loginUser", error);
-    res.status(500).json({ message: "Lỗi khi đăng nhập", error });
+    console.error("Error calling loginUser", error);
+    res.status(500).json({ message: "Failed to login"});
   }
 };
 
 
-
-// export const changePassword = async (req, res) => {
-//   try {
-//     const { oldPassword, newPassword} = req.body;
-//     const { id } = req.params;
-
-//     // Tìm user trong DB
-//     const user = await User.findById(id);
-//     if (!user) return res.status(404).json({ message: "Không tìm thấy user" });
-
-//     // Kiểm tra mật khẩu cũ
-//     if (user.password !== oldPassword) {
-//       return res.status(400).json({ message: "Mật khẩu cũ không đúng" });
-//     }
-
-//     //  Cập nhật và lưu mật khẩu mới
-//     user.password = newPassword;
-//     await user.save({ validateBeforeSave: false });
-
-//     return res.status(200).json({ message: "Đổi mật khẩu thành công" });
-//   } catch (error) {
-//     console.error("Lỗi khi đổi mật khẩu:", error);
-//     return res.status(500).json({ message: "Lỗi khi đổi mật khẩu", error });
-//   }
-// };
-
-// PUT password
-// export const changePassword = async (req, res) => {
-//   try {
-     
-//     const {newPassword} = req.body;
-//     const userId = req.params.id;
-
-//     console.log("📩 Body nhận được:", req.body);
-//     console.log("🧍‍♀️ ID nhận được:", userId);
-
-//     // Tìm user
-//     // const users = await User.findById(userId);
-//     const user = await User.findById(userId).select("+password");
-//     console.log("🔑 Password trong DB:", user.password);
-//     if (!user) return res.status(404).json({ message: "Không tìm thấy user" });
-//     // if (user.password !== oldPassword)
-//     //   return res.status(404).json({ message: "Mật khẩu cũ không khớp" });
-//     // if (user.password !== oldPassword) {
-//     //   return res.status(400).json({ message: "Mật khẩu cũ không khớp" });
-//     // }
-//     // ✅ Cập nhật mật khẩu mới (text)
-//     user.password = newPassword;
-//     await user.save();
-
-//     res.status(200).json({ message: "Đổi mật khẩu thành công!" });
-//   } catch (error) {
-//     console.error("Lỗi khi gọi changePassword", error);
-//     res.status(400).json({ message: "Lỗi khi cập nhật password", error });
-//   }
-// };
-// PUT /api/users/:id/change - Đổi mật khẩu
+// khai báo 1 hàm tên changePassword và export để xử lí việc thay đổi mật khẩu
 export const changePassword = async (req, res) => {
   try {
-    const { oldPassword, newPassword } = req.body; // nhận cả oldPassword
+    // lấy các trường dữ liệu cần từ request
+    const { oldPassword, newPassword, confirmPassword } = req.body;
+    // tạo biến tên userId để lấy id từ body
     const userId = req.params.id;
 
+    // User.findById(userId): 1 hàm của Mongoose, dùng để tìm id trong collection “users” 
+    // .select("+password") lấy cả trường password dù cho trong model là false để có thể sử dụng để xử lí
+    // khai báo biến user chứa id và password
     const user = await User.findById(userId).select("+password");
+    // kiểm tra xem user có tồn tại ko, nếu ko thì báo lỗi
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    // Kiểm tra mật khẩu cũ
+    // lấy dữ liệu password của user so với oldPassword đc nhập có giống ko, nếu ko thì báo lỗi
     if (user.password !== oldPassword) {
       return res.status(400).json({ message: "Old password is not correct" });
     }
+    // so sánh giá trị của newPassword có giống với confirmPassword, nếu ko thì báo lỗi
+    if (user.newPassword !== user.confirmPassword) {
+    return res.status(400).json({ message: "Confirmation password does not match" });
+    }
 
-    // Cập nhật mật khẩu mới
+    // cập nhật mật khẩu mới
     user.password = newPassword;
+    // lưu lại trên MongoDB
     await user.save();
 
+    // ko có vấn đề gì thì thông báo thành công
     return res.status(200).json({ message: "Password changed successfully!" });
+    // nếu có lỗi thì bắt lỗi rồi hiển thị thông báo
   } catch (error) {
     console.error("Error changing password:", error);
-    return res.status(500).json({ message: "Error changing password", error });
+    return res.status(500).json({ message: "Error changing password"});
   }
 };
 
 
-
-// export const changePassword = async (req, res) => {
-//   try {
-    
-//     const { oldPassword, newPassword } = req.body;
-//     console.log("📦 req.body nhận được:", req.body);
-//     console.log("🆔 req.params.id:", req.params.id);
-
-//     // 🔍 Tìm user theo id
-//     const user = await User.findById(req.params.id);
-
-//     if (!user) {
-//       return res.status(404).json({ message: "Không tìm thấy user" });
-//     }
-
-//     // Nếu mật khẩu cũ không khớp
-//     if (user.password !== oldPassword) {
-//       return res.status(400).json({ message: "Mật khẩu cũ không chính xác" });
-//     }
-
-//     // ✅ Cập nhật mật khẩu mới (text)
-//     user.password = newPassword;
-//     await user.save();
-
-//     res.status(200).json({ message: "Đổi mật khẩu thành công!" });
-//   } catch (error) {
-//     console.error("Lỗi khi đổi mật khẩu:", error);
-//     res.status(500).json({ message: "Lỗi khi đổi mật khẩu", error });
-//   }
-// };
-
-
-// [PUT] /api/users/:id - Cập nhật thông tin user
-// export const updateUser = async (req, res) => {
-//   try {
-//     const { name, email, password, phoneNumber, gender, address} = req.body;
-//     const updatedUser = await User.findByIdAndUpdate(
-//       req.params.id,
-//        {name, email, password, phoneNumber, gender, address},
-//       {new: true,}
-//     );
-//     if (!updatedUser)
-//       return res.status(404).json({ message: "Không tìm thấy user" });
-//     res.status(200).json(updatedUser);
-//   } catch (error) {
-//     console.error("Lỗi khi gọi updatedUser", error);
-//     res.status(400).json({ message: "Lỗi khi cập nhật user", error });
-//   }
-// };
-
+// khai báo 1 hàm tên updateUser và export để xử lí việc cập nhật dữ liệu của user
 export const updateUser = async (req, res) => {
   try {
+    // tạo biến tên user và dùng User.findById((req.params.id): 1 hàm của Mongoose, dùng để tìm id trong collection “users”
     const user = await User.findById(req.params.id);
+    // kiểm tra xem user id có tồn tại ko, nếu ko thì báo lỗi
     if (!user) {
-      return res.status(404).json({ message: "Không tìm thấy user" });
+      return res.status(404).json({ message: "User not found" });
     }
 
-    // Cập nhật từng trường có giá trị
+    // cập nhật từng trường có giá trị
     user.name = req.body.name || user.name;
     user.email = req.body.email || user.email;
     user.phoneNumber = req.body.phoneNumber || user.phoneNumber;
     user.gender = req.body.gender || user.gender;
     user.address = req.body.address || user.address;
 
-    // ⚠️ Không cập nhật password trực tiếp ở đây
-    // (tránh hash trùng), có route riêng cho đổi mật khẩu
-
+    // khai báo biến tên updatedUser chứa dữ liệu user vừa lưu lại 
     const updatedUser = await user.save();
+    // trả mã 200 và dữ liệu vừa cập nhật
     res.status(200).json(updatedUser);
+    // nếu có lỗi thì bắt lỗi rồi hiển thị thông báo
   } catch (error) {
-    console.error("Lỗi khi cập nhật user:", error);
-    res.status(400).json({ message: "Lỗi khi cập nhật user", error });
+    console.error("Error updating user:", error);
+    res.status(400).json({ message: "Error updating user" });
   }
 };
 
 
-
-// [DELETE] /api/books/:id - Xóa sách
-export const deletedUser = async (req, res) => {
-  try {
-    const deletedUser = await User.findByIdAndDelete(req.params.id);
-    if (!deletedUser)
-      return res.status(404).json({ message: "Không tìm thấy user" });
-    res.status(200).json({ message: "Đã xóa sách thành công" });
-  } catch (error) {
-    console.error("Lỗi khi gọi deleteBook", error);
-    res.status(400).json({ message: "Lỗi khi xóa sách", error });
-  }
-};
-
-export default {
-  registerUser,
-  loginUser,
-  getAllUser,
-  getUserById,
-  updateUser,
-  deletedUser,
-  changePassword,
-};

@@ -1,6 +1,5 @@
 import express from "express";
 import { borrowBook, returnBook, getAllLoans, getLoansByUser} from "../controllers/loanControllers.js";
-import User from "../models/userModels.js";
 
 const router = express.Router();
 

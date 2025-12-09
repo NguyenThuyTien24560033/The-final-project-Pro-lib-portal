@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-import "./ReturnList.css"; // có thể dùng lại CSS bảng
+import "./ReturnList.css"; 
 
 const ReturnList = () => {
   const [returns, setReturns] = useState([]);
@@ -8,11 +8,8 @@ const ReturnList = () => {
   useEffect(() => {
     const userId = localStorage.getItem("userId");
     if (userId) fetchReturns(userId);
-
-    // 🟢 Lắng nghe sự kiện "loanReturned" để tự reload
     const updateHandler = () => fetchReturns(userId);
     window.addEventListener("loanReturned", updateHandler);
-
     return () => window.removeEventListener("loanReturned", updateHandler);
   }, []);
 
@@ -22,7 +19,7 @@ const ReturnList = () => {
       const returned = res.data.filter((loan) => loan.status === "returned");
       setReturns(returned);
     } catch (error) {
-      console.error("❌ Lỗi khi lấy sách đã trả:", error);
+      console.error("Err get returnbook list:", error);
     }
   };
 
@@ -30,7 +27,7 @@ const ReturnList = () => {
     <div className="table-list">
       <h3 className="table-name">Returned Books</h3>
       {returns.length === 0 ? (
-        <p style={{ paddingLeft: "75px", paddingTop: "20px" }}>Chưa có sách nào được trả.</p>
+        <p>There are no returned books</p>
       ) : (
         <table>
           <thead>

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import "./BorrowList.css";
+import { Toaster, toast } from "sonner";
 
 const BorrowList = () => {
   const [loans, setLoans] = useState([]);
@@ -10,7 +11,6 @@ const BorrowList = () => {
     const interval = setInterval(() => {
       const userId = localStorage.getItem("userId");
       if (userId && userId !== "undefined" && userId !== "null") {
-        console.log(" userId hiện tại là:", userId);
         clearInterval(interval);
         fetchLoans(userId);
       }
@@ -19,7 +19,7 @@ const BorrowList = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Lấy danh sách các sách đang mượn (status = borrowed)
+  
   const fetchLoans = async (userId) => {
     try {
       const res = await axios.get(`http://localhost:3000/api/loans/user/${userId}`);
@@ -33,14 +33,14 @@ const BorrowList = () => {
     }
   };
 
-  //Trả sách
+ 
   const handleReturn = async (loanId) => {
     try {
       const confirmReturn = window.confirm("Are you sure you want to return this book?");
       if (!confirmReturn) return;
 
       const res = await axios.put(`http://localhost:3000/api/loans/${loanId}/return`);
-      alert(res.data.message);
+      toast(res.data.message);
 
       //Xóa dòng đó khỏi BorrowList
       setLoans((prev) => prev.filter((loan) => loan._id !== loanId));
@@ -49,7 +49,7 @@ const BorrowList = () => {
       window.dispatchEvent(new Event("loanReturned"));
     } catch (error) {
       console.error("Error when returning book:", error);
-      alert("Error when returning book, please try again!");
+      toast.error("Error when returning book, please try again!");
     }
   };
 
@@ -57,6 +57,10 @@ const BorrowList = () => {
 
   return (
     <div className="table-list">
+    {/* Toaster: component của thư viện sonner dùng để hiển thị thông báo toast */}
+      {/* position="top-center": đặt toast ở giữa phía trên màn hình */}
+      {/* richColors: dùng màu sắc đẹp hơn cho toast */}
+      <Toaster position="top-center" richColors />
       <h3 className="table-name">Borrow and Return List</h3>
       {loans.length === 0 ? (
         <p>
