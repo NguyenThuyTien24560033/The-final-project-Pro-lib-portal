@@ -8,6 +8,7 @@ export const borrowBook = async (req, res) => {
   try {
     // lấy trường dữ liệu trong req 
      const { email, bookId } = req.body;
+     
 
     // kiểm tra đầu vào có hợp lệ ko, nếu ko thì báo lỗi
     if (!email || !bookId ) {
@@ -21,16 +22,29 @@ export const borrowBook = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // dùng findById tìm bookId trong collection books và lưu vào book
-    const book = await Book.findById(bookId);
-    // kiểm tra xem book có tồn tại ko, nếu ko thì báo lỗi
-    if (!book) {
-      return res.status(404).json({ message: "Book not found" });
-    }
-    // kiểm tra số lượng sách còn lại trong book, nếu bé hơn hoặc bằng 0 thì báo lỗi
-    if (book.availableCopies <= 0) {
-      return res.status(500).json({ message: "unavailableCopies" });
-    }
+    //Book.findOneAndUpdate đến collection books tìm 1 quyển sách theo điều kiện và update và trả về 1 document mong muốn
+    const book = await Book.findOneAndUpdate(
+      //điều kiện tìm: tìm sách có id mà user muốn và số lượng còn lại trên 0
+        { 
+          //tìm sách theo _id 
+          _id: bookId, 
+          //$gt 0 => greater than 0, chỉ tìm sách có availableCopies lớn hơn 0
+          availableCopies: { $gt: 0 } 
+        },
+        //update
+        //$inc => increase: tăng giá trị của availableCopies lên -1 nghĩa là giảm đi 1
+        { $inc: { availableCopies: -1 } }, 
+        //trả về document sau khi update
+        { new: true }                      
+      );
+
+      // kiểm tra sách có tồn tại ko(nếu mà kiểm tra bên trên trả về null thì ko tồn tại), nếu ko thì báo lỗi 
+      if (!book) {
+        return res.status(400).json({ 
+          message: "The book is out of stock!" 
+        });
+      }
+    
 
     //  kiểm tra user đã mượn quyển này mà chưa trả chưa
     // dùng findOne tìm các điều kiện user có id này có mượn sách có id đó ko và trạng thái là borrowed đúng ko
@@ -55,13 +69,8 @@ export const borrowBook = async (req, res) => {
       status: "borrowed", 
     });
 
-    // lưu document mới vào MongoDB
+    // lưu document loan mới vào MongoDB
     await newLoan.save();
-
-    // giảm số lượng sách còn lại
-    book.availableCopies -= 1;
-    // lưu lại
-    await book.save();
 
     // nếu mọi thứ ok thì báo mã, thông báo, gửi loan đã lưu về client
     res.status(201).json({
@@ -121,30 +130,42 @@ export const returnBook = async (req, res) => {
   }
 };
 
-//xem toàn bộ danh sách mượn
+//xem toàn bộ danh sách mượn, ko nhận req và trả res
 export const getAllLoans = async (_req, res) => {
   try {
+    // Loan.find() sẽ lấy tất cả document trong collection loans
+    // populate("user", "name email"): dùng populate lấy đầy đủ dữ liệu của 2 trường name và email trong collection users
+    // populate("book", "title author"): dùng populate lấy đầy đủ thông tin của 2 trường title và author trong collection books
     const loans = await Loan.find().populate("user", "name email").populate("book", "title author");
+    //trả res về frontend kèm mã 200 và dữ liệu loans dạng json
     res.status(200).json(loans);
+    //nếu có lỗi thì bắt lỗi và thông báo lỗi
   } catch (error) {
     res.status(500).json({ message: "Erro when get all loan list"});
   }
 };
+
+
 // Xem danh sách mượn sách của 1 user
 export const getLoansByUser = async (req, res) => {
   try {
+    // lấy id user
     const { userId } = req.params;
 
-    // Tìm tất cả loan của user
+    // tìm tất cả loan của user có id đó
+    // populate("user", "name email"): dùng populate lấy đầy đủ dữ liệu của 2 trường name và email trong collection users
+    // populate("book", "title author"): dùng populate lấy đầy đủ thông tin của 2 trường title và author trong collection books
     const loans = await Loan.find({ user: userId })
       .populate("book", "title author")
       .populate("user", "name email");
 
+    //nếu loans ko tồn tại hoặc độ dài của loans bằng 0 thì trả về mã 404 và thông báo lỗi
     if (!loans || loans.length === 0) {
       return res.status(404).json({ message: "This user do not borrow any books" });
     }
-
+    //trả res về frontend kèm mã 200 và dữ liệu loans dạng json
     res.status(200).json(loans);
+    //nếu có lỗi thì bắt lỗi và thông báo lỗi
   } catch (error) {
     console.error("Err geting loan list by user:", error);
     res.status(500).json({ message: "Err geting loan list by user"});

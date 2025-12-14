@@ -41,7 +41,21 @@ export const getUserById = async (req, res) => {
 export const registerUser = async (req, res) => {
   try {
     // lấy các trường dữ liệu cần từ request
-    const { name, email, password, confirmPassword, role} = req.body;
+    const { email, password, confirmPassword, role} = req.body;
+
+    // kiểm tra format của email theo regex
+    // regex: /^[^\s@]+: bắt đầu chuỗi thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // @: sau đó là kí tự @
+    // [^\s@]+: đi sau kí tự @ thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // \. tiếp theo là kí tự dấu .
+    // [^\s@]+: đi sau kí tự dấu . thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // $/: kết thúc chuỗi
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    // kiểm tra email có khớp với điều kiện đã đặt ra trong emailRegex hay ko
+    // nếu ko thì báo lỗi và dừng
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: "Email is incorrectly formatted" });
+    }
 
     // kiểm tra xem có trùng email ko
     // User.findOne({ email }): 1 hàm của Mongoose, dùng để tìm email trong collection “users” 
@@ -50,17 +64,29 @@ export const registerUser = async (req, res) => {
     if (existingUser) {
       return res.status(400).json({ message: "Email already in use" });
     }
-
+    //khai báo biến userRole lấy giá trị req.body.role hoặc mặc định là user
     const userRole = role || "user"
+
     // xem password và confirmPassword đã được nhập hợp lệ chưa, nếu chưa thì báo lỗi
     if (!password || !confirmPassword) return res.status(401).json({ message: "Please enter your password" });
+    // kiểm tra password: ít nhất 6 ký tự + 1 số + 1 ký tự đặc biệt
+    // regex: /^...$/ kiểm tra từ đầu cho đến cuối chuỗi
+    // (?=.*[0-9]): chuỗi phải chứa ít nhất 1 ký tự số từ 0->9 ở bất kỳ vị trí nào
+    // (?=.*[=`~!@#$%^&*+-]): chuỗi phải chứa ít nhất 1 ký tự đặc biệt nằm ở trong ngoặc vuông ở bất kỳ vị trí nào
+    // [A-Za-z0-9=`~!@#$%^&*+-]: cho phép mật khẩu chỉ chứa những ký tự trong ngoặc vuông: từ A->Z, a->z, 0->9 và các kí tự đặc biệt =`~!@#$%^&*+-
+    // {8,}: phải dài ít nhất 8 ký tự
+    const passwordRule = /^(?=.*[0-9])(?=.*[=`~!@#$%^&*+-])[A-Za-z0-9=`~!@#$%^&*+-]{8,}$/;
+    // kiểm tra xem password có khớp với các yêu cầu trong regex ko, nêu ko thì báo lỗi và dừng
+    if (!passwordRule.test(password)) {
+      return res.status(400).json({message:"Password must be have at leat 8 characters, include at least 1 number and 1 special character (=`~!@#$%^&*+-)"});
+    }
+
     // sau đó xem thử password và confirmPassword có trùng ko, ko thì báo lỗi
     if (password !== confirmPassword) return res.status(400).json({ message: "Confirmation password does not match" });
    
 
     // tạo user mới
     const newUser = new User({
-      name,
       email,
       role: userRole,
       password: password || undefined,
@@ -73,7 +99,6 @@ export const registerUser = async (req, res) => {
       message: "Register successfully",
       user: {
         id: savedUser._id,
-        name: savedUser.name,
         email: savedUser.email,
         role: savedUser.role,
       },
@@ -84,6 +109,8 @@ export const registerUser = async (req, res) => {
     res.status(500).json({ message: "Failed to register"});
   }
 };
+
+
 
 
 //khai báo 1 hàm tên loginUser và export để xử lí việc đăng nhập
@@ -161,6 +188,7 @@ export const loginUser = async (req, res) => {
 };
 
 
+
 // khai báo 1 hàm tên changePassword và export để xử lí việc thay đổi mật khẩu
 export const changePassword = async (req, res) => {
   try {
@@ -181,8 +209,11 @@ export const changePassword = async (req, res) => {
       return res.status(400).json({ message: "Old password is not correct" });
     }
     // so sánh giá trị của newPassword có giống với confirmPassword, nếu ko thì báo lỗi
-    if (user.newPassword !== user.confirmPassword) {
-    return res.status(400).json({ message: "Confirmation password does not match" });
+//     if (user.newPassword !== user.confirmPassword) {
+//     return res.status(400).json({ message: "Confirmation password does not match" });
+//     }
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({ message: "Confirmation password does not match" });
     }
 
     // cập nhật mật khẩu mới
@@ -198,7 +229,6 @@ export const changePassword = async (req, res) => {
     return res.status(500).json({ message: "Error changing password"});
   }
 };
-
 
 // khai báo 1 hàm tên updateUser và export để xử lí việc cập nhật dữ liệu của user
 export const updateUser = async (req, res) => {
@@ -217,6 +247,31 @@ export const updateUser = async (req, res) => {
     user.gender = req.body.gender || user.gender;
     user.address = req.body.address || user.address;
 
+    const { email } = req.body;
+    if (email!== user.email) {
+    // kiểm tra format của email theo regex
+    // regex: /^[^\s@]+: bắt đầu chuỗi thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // @: sau đó là kí tự @
+    // [^\s@]+: đi sau kí tự @ thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // \. tiếp theo là kí tự dấu .
+    // [^\s@]+: đi sau kí tự dấu . thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // $/: kết thúc chuỗi
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    // kiểm tra email có khớp với điều kiện đã đặt ra trong emailRegex hay ko
+    // nếu ko thì báo lỗi và dừng
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: "Email is incorrectly formatted" });
+    }
+
+    // kiểm tra xem có trùng email ko
+    // User.findOne({ email }): 1 hàm của Mongoose, dùng để tìm email trong collection “users” 
+    const existingUser = await User.findOne({ email });
+    // trường hợp thật sự tìm thấy 1 cái email có trong db thì bao lỗi rằng đã có email
+    if (existingUser) {
+      return res.status(400).json({ message: "Email already in use" });
+    }
+  }
+  
     // khai báo biến tên updatedUser chứa dữ liệu user vừa lưu lại 
     const updatedUser = await user.save();
     // trả mã 200 và dữ liệu vừa cập nhật
@@ -227,5 +282,6 @@ export const updateUser = async (req, res) => {
     res.status(400).json({ message: "Error updating user" });
   }
 };
+
 
 

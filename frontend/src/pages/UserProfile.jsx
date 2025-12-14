@@ -68,6 +68,21 @@ const UserProfile = () => {
 //  cập nhật thông tin user
   const handleSave = async () => {
     try {
+    if(formData.email !== user.email){
+    // kiểm tra format của email theo regex
+    // regex: /^[^\s@]+: bắt đầu chuỗi thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // @: sau đó là kí tự @
+    // [^\s@]+: đi sau kí tự @ thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // \. tiếp theo là kí tự dấu .
+    // [^\s@]+: đi sau kí tự dấu . thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // $/: kết thúc chuỗi
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // kiểm tra email có khớp với điều kiện đã đặt ra trong emailRegex hay ko
+    // nếu ko thì báo lỗi và dừng
+    if (formData.email && !emailRegex.test(formData.email)) {
+      toast.error("Email is incorrectly formatted");
+      return false;
+    }}
 
     // lấy JWT token từ localStorage -> dùng để xác thực request
       const token = localStorage.getItem("token");
@@ -87,22 +102,23 @@ const UserProfile = () => {
           gender: formData.gender,
           phoneNumber: formData.phoneNumber,
           address: formData.address,
-
+          email: formData.email,
         }),
       });
 
-
+// khai báo biến data chứa response trả về dạng object JS
+      const data = await response.json();
 // nếu res ko có ok thì thông báo lỗi và trả về null
     if (!response.ok){
-    toast.error(data.message || "Update failure");
+    toast.error( "Update failure");
     return null;
     }
     // khai báo biến updated rồi chuyển response từ server thành đối tượng JavaScript lưu vào
-    const updated = await response.json();
+//     const updated = await response.json();
     // lưu data user mới vào localStorage
-    localStorage.setItem("user", JSON.stringify(updated));
+    localStorage.setItem("user", JSON.stringify(data));
     // cập nhật state user => render UI
-    setUser(updated);
+    setUser(data);
     // tắt form edit
     setEditing(false);
     // tạo event toàn cục để các component khác biết user đã thay đổi, từ đó lắng nghe và tự render mà ko cần reload
@@ -134,7 +150,24 @@ const UserProfile = () => {
     // ngăn chặn việc reload mặc định của trang
     // tránh việc hàm xử lí chưa xong hoặc bị reload rồi mất dữ liệu
     e.preventDefault();
-    
+
+    // kiểm tra xem newPassword và confirmPassword có khớp nhau ko, ko thì báo lỗi và dừng
+    if (newPassword !== confirmPassword) {
+      toast.error("The new password and confirm password do not match!");
+      return;
+    }
+    // kiểm tra password: ít nhất 6 ký tự + 1 số + 1 ký tự đặc biệt
+    // regex: /^...$/ kiểm tra từ đầu cho đến cuối chuỗi
+    // (?=.*[0-9]): chuỗi phải chứa ít nhất 1 ký tự số từ 0->9 ở bất kỳ vị trí nào
+    // (?=.*[=`~!@#$%^&*+-]): chuỗi phải chứa ít nhất 1 ký tự đặc biệt nằm ở trong ngoặc vuông ở bất kỳ vị trí nào
+    // [A-Za-z0-9=`~!@#$%^&*+-]: cho phép mật khẩu chỉ chứa những ký tự trong ngoặc vuông: từ A->Z, a->z, 0->9 và các kí tự đặc biệt =`~!@#$%^&*+-
+    // {6,}: phải dài ít nhất 6 ký tự
+    const passwordRule = /^(?=.*[0-9])(?=.*[=`~!@#$%^&*+-])[A-Za-z0-9=`~!@#$%^&*+-]{6,}$/;
+    // kiểm tra xem newPassword có khớp với các yêu cầu trong regex ko, nêu ko thì báo lỗi và dừng
+    if (!passwordRule.test(newPassword)) {
+      toast.error("Password should contains at least 1 number and 1 special character(=`~!@#$%^&*+-)");
+      return;
+    }
     try {
       // lấy JWT token từ localStorage -> dùng để xác thực request
       const token = localStorage.getItem("token");
@@ -151,6 +184,7 @@ const UserProfile = () => {
         body: JSON.stringify({
           oldPassword,
           newPassword,
+          confirmPassword,
         }),
       });
 
@@ -352,9 +386,12 @@ const UserProfile = () => {
                   Save
                 </button>
                 {/* và nút Cancel khi nhấn thì cập nhật lại setEditing là false để đóng form edit */}
-                <button onClick={() => setEditing(false)} className="cancel-btn">
-                  Cancel
-                </button>
+                <button onClick={() => {
+                    setEditing(false);
+                    setFormData(user); 
+                  }}  className="cancel-btn">
+                  Cancel
+                </button>
               </>
             )}
           </div>

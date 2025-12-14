@@ -54,7 +54,7 @@ const userSchema = new mongoose.Schema(
       trim:true,
     },
 
-    // phoneNumber field
+    // phoneNumber field, yêu cầu là 10 số
     phoneNumber: {
       type: String,
       trim:true,

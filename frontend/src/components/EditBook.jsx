@@ -1,9 +1,17 @@
+// import hook useState tạo state trong component function
+// import hook useEffect xử lý side-effects
 import { useState, useEffect } from "react";
+// import Hook useNaviage dùng để điều hướng
+// import Hook userParams để lấy tham số động từ URL, ở đây là id
 import { useParams, useNavigate } from "react-router-dom";
+// import axios thay cho fetch gọi API bakend
 import axios from "axios";
+// import Toaster và toast từ thư viện sonner để hiển thị thông báo
 import { Toaster, toast } from "sonner";
+//import css
 import "./EditBook.css";
 
+// khai báo hàm EditBook để xử lí việc edit sách
 const EditBook = () => {
   // lấy trường id bằng hook useParams
   const { id } = useParams();
@@ -32,6 +40,7 @@ const EditBook = () => {
         // dùng axios để gửi req phương thức get lên url: http://localhost:3000/api/books/{id}
         // sau đó res sẽ trực tiếp nhận về dữ liệu dạng object JS
         const res = await axios.get(`http://localhost:3000/api/books/${id}`);
+       
         // cập nhật state setBook bằng giá trị của data
         setBook(res.data); 
         
@@ -53,11 +62,29 @@ const EditBook = () => {
     // cập nhật state setLoading là true để báo chờ server xử lí tránh việc submit nhiều lần
     setLoading(true);
 
+    // check số lượng sách hợp lệ ko
+        if (book.availableCopies > book.totalCopies) {
+          toast.error("Available copies cannot exceed total copies" );
+          setLoading(false);
+          return ;
+        }
+        if (book.totalCopies < 1) {
+          toast.error("Total copies must be at least 1");
+          setLoading(false);
+          return;
+        }
+        if (book.availableCopies < 0) {
+          toast.error("Available copies cannot be negative" );
+          setLoading(false);
+          return;
+        }
+        
     //dùng try..catch xử lí phần cập nhật thông tin book
     try {
       // gửi req bằng axios phương thức put tới http://localhost:3000/api/books/id
       // book là object muốn gửi lên server
       await axios.put(`http://localhost:3000/api/books/${id}`, book);
+      
       // nếu ok thì báo thành công và chuyển hướng về book
       toast.success("Book updated successfully!");
       navigate("/books");
@@ -82,12 +109,14 @@ const EditBook = () => {
       // reader.onloadend : callback gọi sau khi đọc file xong
       reader.onloadend = () => {
         // cập nhật state book với coverImage là data URL:data:image/png;base64,... được lấy từ reader.result
-         setBook({ ...newBook, coverImage: reader.result });
+         setBook({ ...book, coverImage: reader.result });
        
       };
       // gọi để đọc file thành data URL
       reader.readAsDataURL(file); 
     };
+
+    
 
   return (
     <div className="edit-container">

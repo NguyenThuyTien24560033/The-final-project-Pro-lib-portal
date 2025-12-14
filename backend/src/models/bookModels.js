@@ -34,6 +34,7 @@ const bookSchema = new mongoose.Schema(
       type: Number,
       required: true,
       default: 1,
+      min: 1,
     },
 
     // availableCopies field, số sách hiện còn lại, mặc định giá trị ban đầu là 1
@@ -41,6 +42,7 @@ const bookSchema = new mongoose.Schema(
       type: Number,
       required: true,
       default: 1,
+      min: 0,
     },
 
     // location field

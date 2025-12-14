@@ -1,31 +1,27 @@
-/* src/components/BookCard.css */
+
 
 .book-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    /* Thêm hiệu ứng nổi (shadow) nhẹ */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Shadow đậm hơn một chút */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); 
     border-radius: 8px;
     padding: 15px;
     background-color: white;
-    transition: transform 0.2s; /* Thêm hiệu ứng hover */
-}
+    transition: transform 0.2s; }
 
 .book-card:hover {
-    transform: translateY(-5px); /* Nhấc thẻ lên khi di chuột qua */
+    transform: translateY(-5px); 
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
 
 .card-image-container {
     width: 100%;
-    /* Đặt chiều cao cố định cho khung ảnh (ví dụ: 250px) */
     height: 250px; 
-    overflow: hidden; /* Giúp che đi phần ảnh bị thừa */
+    overflow: hidden;
     margin-bottom: 15px;
     
-    /* Căn giữa ảnh trong container (nếu cần) */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -35,11 +31,8 @@
     width: 100%;
     height: 100%;
     
-    /* LỰA CHỌN TỐT NHẤT: Làm ảnh co/giãn vừa khung nhưng giữ tỷ lệ */
     object-fit: contain; 
     
-    /* NẾU BẠN MUỐN ẢNH PHỦ KÍN KHUNG (có thể bị cắt một phần): */
-    /* object-fit: cover; */
     
     border-radius: 4px;
 }
@@ -50,7 +43,7 @@
 }
 
 .book-title {
-    /* Tránh overflow chữ */
+   
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

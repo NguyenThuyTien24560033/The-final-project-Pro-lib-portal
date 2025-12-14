@@ -62,6 +62,16 @@ export const createBook = async (req, res) => {
     const { title, author, category, description, totalCopies, availableCopies, location,coverImage} = req.body;
     // khai báo hàm newBook chứa 1 object book mới chứa còn dữ liệu mong muốn
     const newBook = new Book({ title, author, category, description,  totalCopies, availableCopies, location,coverImage});
+    // check số lượng sách hợp lệ ko
+     if (availableCopies > totalCopies) {
+      return res.status(400).json({ message: "Available copies cannot exceed total copies" });
+    }
+    if (totalCopies < 1) {
+      return res.status(400).json({ message: "Total copies must be at least 1" });
+    }
+    if (availableCopies < 0) {
+      return res.status(400).json({ message: "Available copies cannot be negative" });
+    }
     // lưu book vào MongoDB và trả về trong hàm saveBook
     const savedBook = await newBook.save();
     // respone, mã 201, data dạng json
@@ -90,6 +100,17 @@ export const updateBook = async (req, res) => {
     // nếu ko tìm thấy updateBook thì trả về mã 404 và thông báo loix
     if (!updatedBook)
       return res.status(404).json({ message: "Book not found" });
+    
+    // check số lượng sách hợp lệ ko
+     if (availableCopies > totalCopies) {
+      return res.status(400).json({ message: "Available copies cannot exceed total copies" });
+    }
+    if (totalCopies < 1) {
+      return res.status(400).json({ message: "Total copies must be at least 1" });
+    }
+    if (availableCopies < 0) {
+      return res.status(400).json({ message: "Available copies cannot be negative" });
+    }
     // nếu ok thì trả mã 200 và dữ liệu dạng json
     res.status(200).json(updatedBook);
     // nếu có lỗi thì bắt lỗi, trả mã 500 và thông báo lỗi

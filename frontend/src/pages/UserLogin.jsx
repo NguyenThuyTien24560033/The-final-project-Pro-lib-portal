@@ -29,6 +29,49 @@ const navigate = useNavigate();
 // /api/users là endpoint của server, thường dùng để gửi request liên quan tới user
 const API = "http://localhost:3000/api/users";
 
+
+// khai báo hàm JQuery để kiểm tra tính hợp lệ của dữ liệu nhập vào form Login/Register
+  const JQuery = () => {
+    // kiểm tra format của email theo regex
+    // regex: /^[^\s@]+: bắt đầu chuỗi thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // @: sau đó là kí tự @
+    // [^\s@]+: đi sau kí tự @ thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // \. tiếp theo là kí tự dấu .
+    // [^\s@]+: đi sau kí tự dấu . thì ko được chứa 1 hoặc nhiều các khoảng trắng và kí tự @
+    // $/: kết thúc chuỗi
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // kiểm tra email có khớp với điều kiện đã đặt ra trong emailRegex hay ko
+    // nếu ko thì báo lỗi và dừng
+    if (!emailRegex.test(email)) {
+      toast.error("Email is incorrectly formatted");
+      return false;
+    }
+
+    // kiểm tra password: ít nhất 6 ký tự + 1 số + 1 ký tự đặc biệt
+    // regex: /^...$/ kiểm tra từ đầu cho đến cuối chuỗi
+    // (?=.*[0-9]): chuỗi phải chứa ít nhất 1 ký tự số từ 0->9 ở bất kỳ vị trí nào
+    // (?=.*[=`~!@#$%^&*+-]): chuỗi phải chứa ít nhất 1 ký tự đặc biệt nằm ở trong ngoặc vuông ở bất kỳ vị trí nào
+    // [A-Za-z0-9=`~!@#$%^&*+-]: cho phép mật khẩu chỉ chứa những ký tự trong ngoặc vuông: từ A->Z, a->z, 0->9 và các kí tự đặc biệt =`~!@#$%^&*+-
+    // {6,}: phải dài ít nhất 6 ký tự
+    const passwordRegex = /^(?=.*[0-9])(?=.*[=`~!@#$%^&*+-])[A-Za-z0-9=`~!@#$%^&*+-]{6,}$/;
+    // kiểm tra xem password có khớp với các yêu cầu trong regex ko, nêu ko thì báo lỗi và dừng
+    if (!passwordRegex.test(password)) {
+      toast.error("Password must be have at leat 6 characters, include at least 1 number and 1 special character (=`~!@#$%^&*+-)");
+      return false;
+    }
+
+    // !isLogin: chỉ kiểm tra password !== confirmPassword khi đang register
+    // password !== confirmPassword: nếu ko khớp thì báo lỗi và dừng
+    if (!isLogin && password !== confirmPassword) {
+      toast.error("The confirmation password does not match");
+      return false;
+    }
+
+    // nếu tất cả đều ok thì trả về hợp lệ
+    return true; 
+  };
+
+
 // gửi request đăng ký user
 // nhận vào 3 tham số: email, password, confirmPassword
 const registerUser = async (email, password, confirmPassword) => {
@@ -52,9 +95,24 @@ const registerUser = async (email, password, confirmPassword) => {
       toast.error(data.message || "Register failed");
       return null;
     }
-    
-  //  thành công thì respone data
+
+    if (data) {
+    // nếu data != null => đăng ký thành công
+    toast.success("Registered successfully!");
+    setIsLogin(true);
+    setPassword("");
+    setConfirmPassword("");
     return data;
+  }
+    
+    // nếu ok thì báo ok 
+      // toast.success("Successfully registered!");
+      // cập nhật state
+      // setIsLogin(true);
+      // setPassword("");
+      // setConfirmPassword("");
+  //  thành công thì respone data
+    // return data;
     // nếu có lỗi thì báo lỗi, hiện thông báo, trả về null
   } catch (error) {
     console.error(" Error fetching register:", error);
@@ -108,6 +166,14 @@ const loginUser = async (email, password) => {
     e.preventDefault();
     // cập nhật trạng thái loading là true, báo cho users biết là đang chờ server phản hồi
     setLoading(true);
+
+     // xử lí JQuery: kiểm tra xem các dữ liệu input có hợp lệ ko
+    // nếu ko thì cập nhật state setLoading và dừng 
+    if (!JQuery()) {
+      setLoading(false);
+      return; 
+    }
+
     // dùng try...catch để bắt lỗi
     try {
       // kiểm tra trạng thái isLogin
@@ -145,10 +211,14 @@ const loginUser = async (email, password) => {
         }
       } else {
         // ngược lại, isLogin = false -> form đang ở Register mode
-        await registerUser(email, password, confirmPassword);
+        const result = await registerUser(email, password, confirmPassword);
         // hiển thị popup thông báo thành công cho người dùng
-        toast.success("Registered successfully!");
-        setIsLogin(true);
+        if (result) {
+            toast.success("Registered successfully!");
+            setIsLogin(true);
+            setPassword("");
+            setConfirmPassword("");
+          }
       }
     // nếu có lỗi thì bắt lỗi, hiện thông báo
     } catch (err) {
@@ -172,10 +242,15 @@ const loginUser = async (email, password) => {
 
         {/* nút x => đóng form */}
         {/* onClick={() => navigate("/")} : khi click, dùng hook useNavigate để quay về homepage */}
-        <span className="close-x" onClick={() => navigate("/")} >
-          {/* render trên trình duyệt, sẽ hiển thị × trên màn hình */}
-          &times;
-        </span>
+        <span
+            className="close-x"
+            onClick={() => {
+              if (onBack) onBack(); 
+              navigate("/");        
+            }}
+          >
+            &times;
+          </span>
 
         {/* tiêu đề form*/}
         <h2 className="title">Welcome to the Library Portal</h2>

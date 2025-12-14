@@ -1,4 +1,6 @@
+// import thư viện express 
 import express from "express";
+// import hàm controller tương ứng
 import {
   getAllBooks,
   getLatestBooks,
@@ -8,26 +10,28 @@ import {
   deleteBook,
 } from "../controllers/bookControllers.js";
 
+// tạo biến router để gán các route handler
 const router = express.Router();
 
-// Lấy tất cả sách
+// lấy tất cả sách
 router.get("/", getAllBooks);
 
-//Lấy 3 sách mới nhất
+//lấy 3 sách mới nhất
 router.get("/latest", getLatestBooks);
 
-// Lấy 1 sách theo ID
+// lấy 1 sách theo id
 router.get("/:id", getBookById);
 
-// Thêm sách mới
+// thêm sách mới
 router.post("/", createBook);
 
-// Cập nhật sách
+// cập nhật sách
 router.put("/:id", updateBook);
 
-// Xóa sách
+// xóa sách
 router.delete("/:id", deleteBook);
 
+//export mặc định router để dùng
 export default router;
 
 
