@@ -52,8 +52,8 @@ const API = "http://localhost:3000/api/users";
     // (?=.*[0-9]): chuỗi phải chứa ít nhất 1 ký tự số từ 0->9 ở bất kỳ vị trí nào
     // (?=.*[=`~!@#$%^&*+-]): chuỗi phải chứa ít nhất 1 ký tự đặc biệt nằm ở trong ngoặc vuông ở bất kỳ vị trí nào
     // [A-Za-z0-9=`~!@#$%^&*+-]: cho phép mật khẩu chỉ chứa những ký tự trong ngoặc vuông: từ A->Z, a->z, 0->9 và các kí tự đặc biệt =`~!@#$%^&*+-
-    // {6,}: phải dài ít nhất 6 ký tự
-    const passwordRegex = /^(?=.*[0-9])(?=.*[=`~!@#$%^&*+-])[A-Za-z0-9=`~!@#$%^&*+-]{6,}$/;
+    // {8,}: phải dài ít nhất 8 ký tự
+    const passwordRegex = /^(?=.*[0-9])(?=.*[=`~!@#$%^&*+-])[A-Za-z0-9=`~!@#$%^&*+-]{8,}$/;
     // kiểm tra xem password có khớp với các yêu cầu trong regex ko, nêu ko thì báo lỗi và dừng
     if (!passwordRegex.test(password)) {
       toast.error("Password must be have at leat 6 characters, include at least 1 number and 1 special character (=`~!@#$%^&*+-)");
